@@ -1,17 +1,9 @@
-
 import { useState } from "react";
-import {
-  Box,
-  Container,
-  Grid,
-  Heading,
-  Text,
-  VStack,
-} from "@chakra-ui/react";
+import { Box, Container, Grid, Heading, Text, VStack } from "@chakra-ui/react";
 
 import NavBar from "./components/NavBar";
 import PatientForm from "./components/PatientForm";
-import PatientSummary from "./components/PatientSummary";
+
 import CalculatorDashboard from "./components/CalculatorDashboard";
 import Observations from "./components/Observations";
 
@@ -21,11 +13,11 @@ import { calculators } from "./data/calculators";
 function App() {
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [selectedCalculator, setSelectedCalculator] = useState<string | null>(
-    null
+    null,
   );
 
   const selected = calculators.find(
-    (calculator) => calculator.id === selectedCalculator
+    (calculator) => calculator.id === selectedCalculator,
   );
 
   return (
@@ -36,17 +28,15 @@ function App() {
         <VStack align="stretch" gap={6}>
           <PatientForm onSubmit={setPatient} />
 
-          {patient && <PatientSummary patient={patient} />}
-
           {/* Dashboard and calculator panel */}
           <Grid
-  templateColumns={{ base: "1fr", md: "2fr 1fr" }}
-  gap={6}
-  alignItems="start"
->
-  <Box minW="0">
-    <CalculatorDashboard onSelectCalculator={setSelectedCalculator} />
-  </Box>
+            templateColumns={{ base: "1fr", md: "2fr 1fr" }}
+            gap={6}
+            alignItems="start"
+          >
+            <Box minW="0">
+              <CalculatorDashboard onSelectCalculator={setSelectedCalculator} />
+            </Box>
 
             {/* Right: Selected calculator */}
             <Box
