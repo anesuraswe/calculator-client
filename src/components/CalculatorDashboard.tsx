@@ -30,11 +30,11 @@ const CalculatorDashboard = ({
             CALCULATOR LIBRARY
           </Text>
 
-          <Heading fontSize={{ base: "2xl", md: "3xl" }} mt={2}>
+          <Heading fontSize={{ base: "md", md: "md" }} mt={2}>
             Explore Calculators
           </Heading>
 
-          <Text color="fg.muted" mt={3} fontSize="sm">
+          <Text color="fg.muted" fontSize="xs">
             Select a category to access its tools.
           </Text>
         </Box>
