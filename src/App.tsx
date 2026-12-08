@@ -21,6 +21,7 @@ function App() {
   );
 
   return (
+    
     <Box minH="100vh" bg="bg" color="fg">
       <NavBar />
 
