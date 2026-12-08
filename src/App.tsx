@@ -73,8 +73,8 @@ function App() {
                   minH="260px"
                   gap={3}
                 >
-                  <Heading size="md">Select a calculator</Heading>
-                  <Text color="fg.muted" fontSize="sm" maxW="250px">
+                  <Heading size="md" color="#123B4A" >Select a calculator</Heading>
+                  <Text color="	#64748B" fontSize="sm" maxW="250px">
                     Choose a calculator from the dashboard to view it here.
                   </Text>
                 </VStack>
