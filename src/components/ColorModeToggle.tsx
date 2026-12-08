@@ -18,7 +18,7 @@ const ColorModeToggle = () => {
       variant="outline"
       borderRadius="full"
       borderColor="border"
-      color="fg"
+      color="#123B4A"
       onClick={toggleColorMode}
     >
       {isDark ? <Sun size={18} /> : <Moon size={18} />}

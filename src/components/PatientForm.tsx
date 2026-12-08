@@ -68,11 +68,11 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
         borderWidth="1px"
         borderColor="border"
         borderRadius="lg"
-        bg="bg"
+        bg="#F7F9FB"
       >
         <Box mb={3}>
-          <Heading size="sm">Patient Information</Heading>
-          <Text fontSize="xs" color="fg.muted" mt={1}>
+          <Heading size="sm" color="#123B4A">Patient Information</Heading>
+          <Text fontSize="xs" color="#475569" mt={1}>
             Enter basic patient details to personalise calculations.
           </Text>
         </Box>
@@ -83,7 +83,7 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
           alignItems="end"
         >
           <Field.Root required>
-            <Field.Label fontSize="xs">Date of Birth</Field.Label>
+            <Field.Label fontSize="xs" color="green.500">Date of Birth</Field.Label>
             <Input
               type="date"
               size="sm"
@@ -93,7 +93,7 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
           </Field.Root>
 
           <Field.Root required>
-            <Field.Label fontSize="xs">Weight (kg)</Field.Label>
+            <Field.Label fontSize="xs" color="green.500">Weight (kg)</Field.Label>
             <Input
               type="number"
               size="sm"
@@ -106,7 +106,7 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
           </Field.Root>
 
           <Field.Root>
-            <Field.Label fontSize="xs">Height (cm)</Field.Label>
+            <Field.Label fontSize="xs" color="green.500">Height (cm)</Field.Label>
             <Input
               type="number"
               size="sm"
@@ -118,7 +118,7 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
             />
           </Field.Root>
 
-          <Button type="submit" size="sm" px={5}>
+          <Button type="submit" size="sm" px={5} backgroundColor="#16A36A">
             Save
           </Button>
         </Grid>

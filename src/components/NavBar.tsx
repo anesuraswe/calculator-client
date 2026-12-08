@@ -34,8 +34,8 @@ const NavBar = () => {
           {/* Logo */}
           <HStack gap={2}>
             <Flex
-              bg="fg"
-              color="bg"
+              bg="#16A36A"
+              color="white"
               w="38px"
               h="38px"
               borderRadius="lg"
@@ -46,10 +46,10 @@ const NavBar = () => {
             </Flex>
 
             <Box>
-              <Heading size="md" color="fg">
+              <Heading size="md" color="#123B4A">
                 PaedCalc
               </Heading>
-              <Text fontSize="xs" color="fg.muted">
+              <Text fontSize="xs" color="grey">
                 Paediatric Calculator
               </Text>
             </Box>
@@ -64,11 +64,11 @@ const NavBar = () => {
               <Link
                 key={item.label}
                 href={item.href}
-                color="fg.muted"
+                color="#475569"
                 fontWeight="medium"
                 fontSize="sm"
                 _hover={{
-                  color: "fg",
+                  color: "#16A36A",
                   textDecoration: "none",
                 }}
               >

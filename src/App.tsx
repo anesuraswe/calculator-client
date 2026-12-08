@@ -22,7 +22,7 @@ function App() {
 
   return (
     
-    <Box minH="100vh" bg="bg" color="fg">
+    <Box minH="100vh" bg="#F7F9FB" color="fg">
       <NavBar />
 
       <Container maxW="1400px" py={{ base: 6, md: 10 }}>
