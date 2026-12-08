@@ -24,7 +24,7 @@ const CalculatorCard = ({
   return (
     <Box
       border="1px solid"
-      borderColor="border"
+      borderColor="#E2E8F0"
       bg="bg"
       borderRadius="xl"
       p={6}
@@ -32,7 +32,7 @@ const CalculatorCard = ({
       transition="all 0.2s ease"
       onClick={() => onSelect(calculator.id)}
       _hover={{
-        borderColor: "fg",
+        borderColor: "#128455",
         transform: "translateY(-4px)",
         shadow: "md",
       }}
@@ -53,18 +53,18 @@ const CalculatorCard = ({
             align="center"
             justify="center"
             borderRadius="lg"
-            bg="fg"
-            color="bg"
+            bg="#DDF5EB"
+            color="#128455"
           >
             <Icon size={23} />
           </Flex>
 
-          <ArrowUpRight size={20} />
+          <ArrowUpRight color="#123B4A" size={20} />
         </Flex>
 
         <Box>
           <Text
-            color="fg.muted"
+            color="#123B4A"
             fontSize="xs"
             fontWeight="semibold"
             mb={2}
@@ -72,11 +72,11 @@ const CalculatorCard = ({
             {calculator.category}
           </Text>
 
-          <Heading size="md" mb={2}>
+          <Heading size="md" color="#123B4A" mb={2}>
             {calculator.title}
           </Heading>
 
-          <Text color="fg.muted" fontSize="sm" lineHeight="1.7">
+          <Text color="#64748B" fontSize="sm" lineHeight="1.7">
             {calculator.description}
           </Text>
         </Box>

@@ -22,7 +22,7 @@ const CalculatorDashboard = ({
       <VStack align="stretch" gap={6}>
         <Box>
           <Text
-            color="fg.muted"
+            color="#123B4A"
             fontSize="xs"
             fontWeight="bold"
             letterSpacing="widest"
@@ -30,7 +30,7 @@ const CalculatorDashboard = ({
             CALCULATOR LIBRARY
           </Text>
 
-          <Heading fontSize={{ base: "md", md: "md" }} mt={2}>
+          <Heading fontSize={{ base: "md", md: "md" }} mt={2} color="#123B4A">
             Explore Calculators
           </Heading>
 
