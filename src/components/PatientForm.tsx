@@ -68,10 +68,10 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
         borderWidth="1px"
         borderColor="border"
         borderRadius="lg"
-        bg="#F7F9FB"
+        bg="#EAF7F0"
       >
         <Box mb={3}>
-          <Heading size="sm" color="#123B4A">Patient Information</Heading>
+          <Heading size="sm" color="#128455">Patient Information</Heading>
           <Text fontSize="xs" color="#475569" mt={1}>
             Enter basic patient details to personalise calculations.
           </Text>
@@ -83,20 +83,24 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
           alignItems="end"
         >
           <Field.Root required>
-            <Field.Label fontSize="xs" color="green.500">Date of Birth</Field.Label>
+            <Field.Label fontSize="xs" color="#315B50">Date of Birth</Field.Label>
             <Input
               type="date"
               size="sm"
+              borderColor="#CBD5E1"
+              color="#123B4A"
               value={dateOfBirth}
               onChange={(e) => setDateOfBirth(e.target.value)}
             />
           </Field.Root>
 
           <Field.Root required>
-            <Field.Label fontSize="xs" color="green.500">Weight (kg)</Field.Label>
+            <Field.Label fontSize="xs" color="#315B50">Weight (kg)</Field.Label>
             <Input
               type="number"
               size="sm"
+              borderColor="#CBD5E1"
+              color="#123B4A"
               min="0"
               step="0.01"
               placeholder="e.g. 12.5"
@@ -106,10 +110,12 @@ const PatientForm = ({ onSubmit }: PatientFormProps) => {
           </Field.Root>
 
           <Field.Root>
-            <Field.Label fontSize="xs" color="green.500">Height (cm)</Field.Label>
+            <Field.Label fontSize="xs" color="#315B50">Height (cm)</Field.Label>
             <Input
               type="number"
               size="sm"
+              borderColor="#CBD5E1"
+              color="#123B4A"
               min="0"
               step="0.1"
               placeholder="Optional"
