@@ -22,7 +22,8 @@ const NavBar = () => {
   return (
     <Box
       as="nav"
-      bg="bg"
+      bg="bg/40"
+      backdropFilter="blur(8px)"
       borderBottomWidth="1px"
       borderColor="border"
       position="sticky"
