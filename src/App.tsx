@@ -28,6 +28,11 @@ function App() {
       <Container maxW="1400px" py={{ base: 6, md: 10 }}>
         <VStack align="stretch" gap={6}>
           <PatientForm onSubmit={setPatient} />
+          {patient && (
+            <Text color="fg.muted" fontSize="sm">
+              Patient details saved.
+            </Text>
+          )}
 
           {/* Dashboard and calculator panel */}
           <Grid
