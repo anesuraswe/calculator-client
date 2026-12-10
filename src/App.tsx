@@ -6,10 +6,10 @@ import PatientForm from "./components/PatientForm";
 
 import CalculatorDashboard from "./components/CalculatorDashboard";
 import Observations from "./components/Observations";
+import FluidCalculations from "./components/FluidCalculations";
 
 import type { PatientDetails } from "./types/patient";
 import { calculators } from "./data/calculators";
-
 
 const getAgeInMonths = (dateOfBirth: string): number => {
   const [year, month, day] = dateOfBirth.split("-").map(Number);
@@ -35,16 +35,13 @@ function App() {
     null,
   );
 
-  const patientAgeMonths = patient
-  ? getAgeInMonths(patient.dateOfBirth)
-  : null;
+  const patientAgeMonths = patient ? getAgeInMonths(patient.dateOfBirth) : null;
 
   const selected = calculators.find(
     (calculator) => calculator.id === selectedCalculator,
   );
 
   return (
-    
     <Box minH="100vh" bg="#F7F9FB" color="fg">
       <NavBar onSearch={setSearchQuery} />
 
@@ -65,9 +62,9 @@ function App() {
           >
             <Box minW="0">
               <CalculatorDashboard
-  onSelectCalculator={setSelectedCalculator}
-  searchQuery={searchQuery}
-/>
+                onSelectCalculator={setSelectedCalculator}
+                searchQuery={searchQuery}
+              />
             </Box>
 
             {/* Right: Selected calculator */}
@@ -85,13 +82,12 @@ function App() {
               {selected ? (
                 selectedCalculator === "observations" ? (
                   <Observations ageMonths={patientAgeMonths} />
+                ) : selectedCalculator === "fluids" ? (
+                  <FluidCalculations weight={patient?.weight ?? null} />
                 ) : (
-                  <VStack align="stretch" gap={3}>
-                    <Heading size="lg">{selected.title}</Heading>
-                    <Text color="fg.muted" fontSize="sm">
-                      {selected.description}
-                    </Text>
-                    <Text fontSize="sm" color="fg.muted">
+                  <VStack>
+                    <Heading size="md">{selected.title}</Heading>
+                    <Text color="gray.500">
                       This calculator module is under development.
                     </Text>
                   </VStack>
@@ -104,7 +100,9 @@ function App() {
                   minH="260px"
                   gap={3}
                 >
-                  <Heading size="md" color="#123B4A" >Select a calculator</Heading>
+                  <Heading size="md" color="#123B4A">
+                    Select a calculator
+                  </Heading>
                   <Text color="	#64748B" fontSize="sm" maxW="250px">
                     Choose a calculator from the dashboard to view it here.
                   </Text>
