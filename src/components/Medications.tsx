@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Box,
@@ -25,19 +24,14 @@ const medications = DRUGS_EDLIZ.filter(
 );
 
 // Enable individual drugs only after clinical validation.
+const developmentMode = import.meta.env.DEV;
 const validatedDrugIds = new Set<string>();
 
-const Medications = ({
-  weight,
-  ageMonths,
-}: MedicationsProps) => {
+const Medications = ({ weight, ageMonths }: MedicationsProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedDrug, setExpandedDrug] = useState<string | null>(null);
 
-  const validWeight =
-    weight !== null &&
-    Number.isFinite(weight) &&
-    weight > 0;
+  const validWeight = weight !== null && Number.isFinite(weight) && weight > 0;
 
   const filteredMedications = medications.filter((drug) => {
     const searchableText = [
@@ -49,9 +43,7 @@ const Medications = ({
       .join(" ")
       .toLowerCase();
 
-    return searchableText.includes(
-      searchQuery.trim().toLowerCase(),
-    );
+    return searchableText.includes(searchQuery.trim().toLowerCase());
   });
 
   return (
@@ -108,9 +100,7 @@ const Medications = ({
           <Input
             placeholder="Search medication or indication..."
             value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
+            onChange={(event) => setSearchQuery(event.target.value)}
             borderRadius="lg"
           />
         </InputGroup>
@@ -125,14 +115,12 @@ const Medications = ({
 
           const ageRestricted =
             drug.minAgeMonths !== undefined &&
-            (ageMonths === null ||
-              ageMonths < drug.minAgeMonths);
+            (ageMonths === null || ageMonths < drug.minAgeMonths);
 
-          const clinicallyValidated =
-            validatedDrugIds.has(drug.id);
+          const clinicallyValidated = validatedDrugIds.has(drug.id);
 
           const canCalculate =
-            clinicallyValidated &&
+            (developmentMode || clinicallyValidated) &&
             validWeight &&
             ageMonths !== null &&
             !ageRestricted;
@@ -151,8 +139,7 @@ const Medications = ({
             concentration &&
             concentration.amountMg > 0 &&
             concentration.volumeMl > 0
-              ? (dose * concentration.volumeMl) /
-                concentration.amountMg
+              ? (dose * concentration.volumeMl) / concentration.amountMg
               : null;
 
           return (
@@ -171,18 +158,10 @@ const Medications = ({
                 variant="ghost"
                 borderRadius="none"
                 whiteSpace="normal"
-                onClick={() =>
-                  setExpandedDrug(
-                    isExpanded ? null : drug.id,
-                  )
-                }
+                onClick={() => setExpandedDrug(isExpanded ? null : drug.id)}
                 aria-expanded={isExpanded}
               >
-                <HStack
-                  w="100%"
-                  justify="space-between"
-                  align="center"
-                >
+                <HStack w="100%" justify="space-between" align="center">
                   <Box textAlign="left">
                     <Text fontWeight="semibold" color="green.700">
                       {drug.name}
@@ -229,8 +208,7 @@ const Medications = ({
                   {ageRestricted && (
                     <Box bg="red.50" p={3} borderRadius="md">
                       <Text fontSize="sm" color="red.700">
-                        Minimum age in dataset:{" "}
-                        {drug.minAgeMonths} months.
+                        Minimum age in dataset: {drug.minAgeMonths} months.
                         Confirm patient eligibility.
                       </Text>
                     </Box>
@@ -240,8 +218,9 @@ const Medications = ({
                   {!clinicallyValidated && (
                     <Box bg="orange.50" p={3} borderRadius="md">
                       <Text fontSize="sm" color="orange.700">
-                        Automatic dosing is disabled pending
-                        clinical validation.
+                        {developmentMode
+                          ? "Development only — unverified dosage calculation."
+                          : "Automatic dosing is disabled pending clinical validation."}
                       </Text>
                     </Box>
                   )}
@@ -254,9 +233,7 @@ const Medications = ({
                       </Text>
 
                       <Heading size="lg" color="green.800">
-                        {dose !== null
-                          ? `${Number(dose.toFixed(2))} mg`
-                          : "--"}
+                        {dose !== null ? `${Number(dose.toFixed(2))} mg` : "--"}
                       </Heading>
                     </Box>
 
@@ -280,27 +257,25 @@ const Medications = ({
                     </Text>
 
                     <Text fontSize="sm" fontWeight="medium">
-                      {clinicallyValidated
+                      {developmentMode || clinicallyValidated
                         ? drug.frequency
                         : "Pending clinical verification"}
                     </Text>
                   </Box>
 
                   {/* Weight-band availability */}
-                  {drug.weightBands &&
-                    drug.weightBands.length > 0 && (
-                      <Box bg="gray.50" p={3} borderRadius="md">
-                        <Text fontSize="sm" fontWeight="semibold">
-                          Weight-band reference
-                        </Text>
+                  {drug.weightBands && drug.weightBands.length > 0 && (
+                    <Box bg="gray.50" p={3} borderRadius="md">
+                      <Text fontSize="sm" fontWeight="semibold">
+                        Weight-band reference
+                      </Text>
 
-                        <Text fontSize="xs" color="gray.600" mt={1}>
-                          {drug.weightBands.length} weight bands
-                          available in the source dataset.
-                          Verify before applying.
-                        </Text>
-                      </Box>
-                    )}
+                      <Text fontSize="xs" color="gray.600" mt={1}>
+                        {drug.weightBands.length} weight bands available in the
+                        source dataset. Verify before applying.
+                      </Text>
+                    </Box>
+                  )}
 
                   {/* Clinical notes */}
                   <Box bg="gray.50" p={3} borderRadius="md">
@@ -323,9 +298,7 @@ const Medications = ({
         {/* Empty search results */}
         {filteredMedications.length === 0 && (
           <Box py={6} textAlign="center">
-            <Text fontWeight="medium">
-              No medications found
-            </Text>
+            <Text fontWeight="medium">No medications found</Text>
 
             <Text fontSize="sm" color="gray.500">
               Try another medication name or indication.
@@ -335,9 +308,8 @@ const Medications = ({
 
         {/* Safety notice */}
         <Text fontSize="xs" color="red.600">
-          Clinical reference only. Medication doses, age
-          restrictions, maximum doses and concentrations
-          require professional validation.
+          Clinical reference only. Medication doses, age restrictions, maximum
+          doses and concentrations require professional validation.
         </Text>
       </VStack>
     </Box>
