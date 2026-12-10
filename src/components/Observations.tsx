@@ -1,49 +1,76 @@
-import { useState } from "react";
 import {
   Box,
   Heading,
   HStack,
-  NativeSelect,
   SimpleGrid,
   Text,
   VStack,
 } from "@chakra-ui/react";
 
 import { Activity, HeartPulse, Wind } from "lucide-react";
-import { observationRanges } from "../data/observations";
+import { VITAL_SIGNS_EDLIZ } from "../data/edlizData";
 
-const Observations = () => {
-  const [selectedAge, setSelectedAge] = useState("1-year");
+interface ObservationsProps {
+  ageMonths: number | null;
+}
 
-  const selectedRange = observationRanges.find(
-    (item) => item.id === selectedAge,
-  );
+const Observations = ({ ageMonths }: ObservationsProps) => {
+  const selectedRange =
+    ageMonths === null
+      ? undefined
+      : VITAL_SIGNS_EDLIZ.find(
+          (range) =>
+            ageMonths >= range.minMonths && ageMonths < range.maxMonths,
+        );
 
-  if (!selectedRange) return null;
+  if (ageMonths === null) {
+    return (
+      <Box py={6} textAlign="center">
+        <Heading size="md" color="#123B4A">
+          Patient information required
+        </Heading>
+        <Text fontSize="sm" color="#64748B" mt={2}>
+          Enter the patient's date of birth in the patient form to view the
+          relevant observation ranges.
+        </Text>
+      </Box>
+    );
+  }
+
+  if (!selectedRange) {
+    return (
+      <Box py={6} textAlign="center">
+        <Text fontSize="sm" color="#64748B">
+          No observation reference range is available for this age in the
+          supplied EDLIZ dataset.
+        </Text>
+      </Box>
+    );
+  }
 
   const observationCards = [
     {
       title: "Heart Rate",
       abbreviation: "HR",
       icon: HeartPulse,
-      min: selectedRange.heartRate.min,
-      max: selectedRange.heartRate.max,
+      min: selectedRange.hrRangeBpm[0],
+      max: selectedRange.hrRangeBpm[1],
       unit: "beats/min",
     },
     {
       title: "Respiratory Rate",
       abbreviation: "RR",
       icon: Wind,
-      min: selectedRange.respiratoryRate.min,
-      max: selectedRange.respiratoryRate.max,
+      min: selectedRange.rrRangeBpm[0],
+      max: selectedRange.rrRangeBpm[1],
       unit: "breaths/min",
     },
     {
       title: "Systolic BP",
       abbreviation: "SBP",
       icon: Activity,
-      min: selectedRange.systolicBP.min,
-      max: selectedRange.systolicBP.max,
+      min: selectedRange.sbpRangeMmHg[0],
+      max: selectedRange.sbpRangeMmHg[1],
       unit: "mmHg",
     },
   ];
@@ -51,7 +78,6 @@ const Observations = () => {
   return (
     <Box id="observations" w="100%">
       <VStack align="stretch" gap={4}>
-        {/* Compact heading */}
         <Box>
           <Text
             fontSize="2xs"
@@ -71,7 +97,7 @@ const Observations = () => {
           </Text>
         </Box>
 
-        {/* Compact age selector */}
+        {/* Patient age */}
         <Box
           borderWidth="1px"
           borderColor="border"
@@ -79,35 +105,18 @@ const Observations = () => {
           p={3}
           bg="#EAF7F0"
         >
-          <HStack justify="space-between" mb={2}>
+          <HStack justify="space-between">
             <Text fontSize="xs" fontWeight="semibold" color="#315B50">
-              Age reference
+              Patient age
             </Text>
 
-            <Text fontSize="xs" color="#123B4A">
+            <Text fontSize="xs" color="#123B4A" fontWeight="medium">
               {selectedRange.ageLabel}
             </Text>
           </HStack>
-
-          <NativeSelect.Root size="sm">
-            <NativeSelect.Field
-              value={selectedAge}
-              onChange={(event) => setSelectedAge(event.target.value)}
-              borderColor="#CBD5E1"
-              color="#123B4A"
-            >
-              {observationRanges.map((range) => (
-                <option key={range.id} value={range.id}>
-                  {range.ageLabel}
-                </option>
-              ))}
-            </NativeSelect.Field>
-
-            <NativeSelect.Indicator />
-          </NativeSelect.Root>
         </Box>
 
-        {/* Two cards per row */}
+        {/* Vital sign cards */}
         <SimpleGrid columns={2} gap={2}>
           {observationCards.map((item) => {
             const Icon = item.icon;
@@ -122,64 +131,63 @@ const Observations = () => {
                 bg="bg"
                 minW="0"
               >
-                <VStack align="stretch" gap={3}>
-                  <HStack justify="space-between">
-                    <Box p={2} borderRadius="md" bg="#DDF5EB"
-            color="#128455">
-                      <Icon size={17} />
-                    </Box>
-
-                    <Text fontSize="2xs" color="red.500" fontWeight="bold">
-                      {item.abbreviation}
-                    </Text>
-                  </HStack>
-
-                  <Box>
-                    <Text
-                      fontSize="xs"
-                      color="#123B4A"
-                      lineHeight="short"
-                      minH="32px"
-                    >
-                      {item.title}
-                    </Text>
-
-                    <Heading color="#123B4A" size="lg" mt={1} whiteSpace="nowrap">
-                      {item.min}–{item.max}
-                    </Heading>
-
-                    <Text fontSize="2xs" color="fg.muted" mt={1}>
-                      {item.unit}
-                    </Text>
+                <HStack justify="space-between" mb={3}>
+                  <Box bg="#EAF7F0" color="#128455" p={2} borderRadius="md">
+                    <Icon size={17} />
                   </Box>
-                </VStack>
+
+                  <Text fontSize="2xs" fontWeight="bold" color="#64748B">
+                    {item.abbreviation}
+                  </Text>
+                </HStack>
+
+                <Text fontSize="xs" color="#64748B">
+                  {item.title}
+                </Text>
+
+                <Heading size="md" color="#123B4A" mt={1}>
+                  {item.min}–{item.max}
+                </Heading>
+
+                <Text fontSize="2xs" color="#64748B" mt={1}>
+                  {item.unit}
+                </Text>
               </Box>
             );
           })}
         </SimpleGrid>
 
-        {/* Compact clinical note */}
+        {/* Fast breathing reference */}
         <Box
-          borderWidth="1px"
-          borderColor="border"
-          borderRadius="lg"
           p={3}
-          bg="bg.muted"
+          borderWidth="1px"
+          borderColor="#E2E8F0"
+          borderRadius="lg"
+          bg="#F7F9FB"
         >
-          <Text fontSize="xs" fontWeight="semibold" mb={1} color="#123B4A">
-            Clinical note
+          <Text fontSize="xs" fontWeight="semibold" color="#123B4A">
+            Fast Breathing Cutoff
           </Text>
 
-          <Text fontSize="xs" color="#2563A6" lineHeight="1.6">
-            Reference ranges are not diagnostic thresholds. Interpret
-            observations alongside the child's clinical condition and repeated
-            measurements.
+          <HStack align="baseline" gap={1} mt={1}>
+            <Heading size="lg" color="#128455">
+              {selectedRange.fastBreathingCutoff}
+            </Heading>
+
+            <Text fontSize="xs" color="#64748B">
+              breaths/min
+            </Text>
+          </HStack>
+
+          <Text fontSize="2xs" color="#64748B" mt={1}>
+            Respiratory rate at or above this value meets the listed
+            fast-breathing cutoff.
           </Text>
         </Box>
 
         <Text fontSize="2xs" color="fg.muted">
-          Source: Royal Children's Hospital Melbourne — Acceptable ranges for
-          physiological variables.
+          Source: EDLIZ data supplied for this application. Interpret
+          observations alongside the child's clinical condition.
         </Text>
       </VStack>
     </Box>

@@ -10,12 +10,34 @@ import Observations from "./components/Observations";
 import type { PatientDetails } from "./types/patient";
 import { calculators } from "./data/calculators";
 
+
+const getAgeInMonths = (dateOfBirth: string): number => {
+  const [year, month, day] = dateOfBirth.split("-").map(Number);
+
+  const dob = new Date(year, month - 1, day);
+  const today = new Date();
+
+  let ageMonths =
+    (today.getFullYear() - dob.getFullYear()) * 12 +
+    (today.getMonth() - dob.getMonth());
+
+  if (today.getDate() < dob.getDate()) {
+    ageMonths--;
+  }
+
+  return ageMonths;
+};
+
 function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [selectedCalculator, setSelectedCalculator] = useState<string | null>(
     null,
   );
+
+  const patientAgeMonths = patient
+  ? getAgeInMonths(patient.dateOfBirth)
+  : null;
 
   const selected = calculators.find(
     (calculator) => calculator.id === selectedCalculator,
@@ -28,7 +50,7 @@ function App() {
 
       <Container maxW="1400px" py={{ base: 6, md: 10 }}>
         <VStack align="stretch" gap={6}>
-          <PatientForm onSubmit={setPatient} />
+          <PatientForm onChange={setPatient} onSubmit={() => {}} />
           {patient && (
             <Text color="fg.muted" fontSize="sm">
               Patient details saved.
@@ -62,7 +84,7 @@ function App() {
             >
               {selected ? (
                 selectedCalculator === "observations" ? (
-                  <Observations />
+                  <Observations ageMonths={patientAgeMonths} />
                 ) : (
                   <VStack align="stretch" gap={3}>
                     <Heading size="lg">{selected.title}</Heading>

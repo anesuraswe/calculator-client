@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Box,
   Button,
@@ -12,14 +12,37 @@ import type { PatientDetails } from "../types/patient";
 
 interface PatientFormProps {
   onSubmit: (patient: PatientDetails) => void;
+  onChange: (patient: PatientDetails | null) => void;
 }
 
-const PatientForm = ({ onSubmit }: PatientFormProps) => {
+const PatientForm = ({ onSubmit, onChange }: PatientFormProps) => {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
 
   const [error, setError] = useState("");
+
+  useEffect(() => {
+  const parsedWeight = Number(weight);
+  const parsedHeight = Number(height);
+
+  const isValid =
+    dateOfBirth !== "" &&
+    new Date(dateOfBirth) <= new Date() &&
+    weight !== "" &&
+    parsedWeight > 0 &&
+    (height === "" || parsedHeight > 0);
+
+  if (isValid) {
+    onChange({
+      dateOfBirth,
+      weight: parsedWeight,
+      ...(height !== "" ? { height: parsedHeight } : {}),
+    });
+  } else {
+    onChange(null);
+  }
+}, [dateOfBirth, weight, height, onChange]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
