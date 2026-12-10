@@ -7,6 +7,7 @@ import PatientForm from "./components/PatientForm";
 import CalculatorDashboard from "./components/CalculatorDashboard";
 import Observations from "./components/Observations";
 import FluidCalculations from "./components/FluidCalculations";
+import Resuscitation from "./components/Resuscitation";
 
 import type { PatientDetails } from "./types/patient";
 import { calculators } from "./data/calculators";
@@ -84,9 +85,12 @@ function App() {
                   <Observations ageMonths={patientAgeMonths} />
                 ) : selectedCalculator === "fluids" ? (
                   <FluidCalculations weight={patient?.weight ?? null} />
+                ) : selectedCalculator === "resuscitation" ? (
+                  <Resuscitation weight={patient?.weight ?? null} />
                 ) : (
                   <VStack>
                     <Heading size="md">{selected.title}</Heading>
+
                     <Text color="gray.500">
                       This calculator module is under development.
                     </Text>
