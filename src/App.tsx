@@ -11,6 +11,7 @@ import type { PatientDetails } from "./types/patient";
 import { calculators } from "./data/calculators";
 
 function App() {
+  const [searchQuery, setSearchQuery] = useState("");
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [selectedCalculator, setSelectedCalculator] = useState<string | null>(
     null,
@@ -23,7 +24,7 @@ function App() {
   return (
     
     <Box minH="100vh" bg="#F7F9FB" color="fg">
-      <NavBar />
+      <NavBar onSearch={setSearchQuery} />
 
       <Container maxW="1400px" py={{ base: 6, md: 10 }}>
         <VStack align="stretch" gap={6}>
@@ -41,7 +42,10 @@ function App() {
             alignItems="start"
           >
             <Box minW="0">
-              <CalculatorDashboard onSelectCalculator={setSelectedCalculator} />
+              <CalculatorDashboard
+  onSelectCalculator={setSelectedCalculator}
+  searchQuery={searchQuery}
+/>
             </Box>
 
             {/* Right: Selected calculator */}

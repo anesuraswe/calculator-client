@@ -7,12 +7,16 @@ import {
   HStack,
   Link,
   Text,
+  Input,
 } from "@chakra-ui/react";
 
-import { Activity } from "lucide-react";
-import ColorModeToggle from "./ColorModeToggle";
+import { Activity, Search } from "lucide-react";
 
-const NavBar = () => {
+interface NavBarProps {
+  onSearch: (value: string) => void;
+}
+
+const NavBar = ({ onSearch }: NavBarProps) => {
   const navItems = [
     { label: "Home", href: "#home" },
     { label: "Calculators", href: "#calculators" },
@@ -31,9 +35,9 @@ const NavBar = () => {
       zIndex="sticky"
     >
       <Container maxW="1200px" py={4}>
-        <Flex align="center" justify="space-between">
+        <Flex align="center" justify="space-between" gap={4}>
           {/* Logo */}
-          <HStack gap={2}>
+          <HStack gap={2} flexShrink={0}>
             <Flex
               bg="#16A36A"
               color="white"
@@ -78,8 +82,34 @@ const NavBar = () => {
             ))}
           </HStack>
 
-          {/* Theme toggle */}
-          <ColorModeToggle />
+          {/* Calculator search */}
+          <Box position="relative" width={{ base: "140px", sm: "220px", md: "280px" }}>
+            <Box
+              position="absolute"
+              left={3}
+              top="50%"
+              transform="translateY(-50%)"
+              color="#64748B"
+              zIndex={1}
+            >
+              <Search size={17} />
+            </Box>
+
+            <Input
+              placeholder="Search calculators..."
+              size="sm"
+              pl={9}
+              bg="white"
+              color="#123B4A"
+              borderColor="#CBD5E1"
+              borderRadius="lg"
+              _focus={{
+                borderColor: "#16A36A",
+                boxShadow: "0 0 0 1px #16A36A",
+              }}
+              onChange={(e) => onSearch(e.target.value)}
+            />
+          </Box>
         </Flex>
       </Container>
     </Box>
