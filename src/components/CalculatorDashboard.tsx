@@ -4,6 +4,7 @@ import {
   FLUID_PLANS_EDLIZ,
   DRUGS_EDLIZ,
 } from "../data/edlizData";
+import { EDLIZ_DISEASE_DATASET } from "../data/edlizDiseaseData";
 import { calculators } from "../data/calculators";
 import CalculatorCard from "./CalculatorCard";
 
@@ -19,6 +20,21 @@ const CalculatorDashboard = ({
   const query = searchQuery.trim().toLowerCase();
 
   const filteredCalculators = calculators.filter((calculator) => {
+    if (calculator.id === "diseases") {
+      const query = searchQuery.trim().toLowerCase();
+
+      return [
+        calculator.title,
+        calculator.description,
+        calculator.category,
+        ...EDLIZ_DISEASE_DATASET.flatMap((entry) => [
+          entry.disease,
+          entry.category,
+          entry.clinicalSigns,
+          entry.firstLineTreatment,
+        ]),
+      ].some((value) => value.toLowerCase().includes(query));
+    }
     const relatedData = [
       ...VITAL_SIGNS_EDLIZ.map(
         (item) => `${item.ageLabel} vital signs observations`,

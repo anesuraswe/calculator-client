@@ -6,6 +6,7 @@ import {
   Syringe,
   HeartPulse,
   Ruler,
+  ClipboardList,
 } from "lucide-react";
 import type { ElementType } from "react";
 
@@ -66,4 +67,12 @@ export const calculators: Calculator[] = [
     icon: Stethoscope,
     category: "Clinical References",
   },
+  {
+  id: "diseases",
+  title: "Disease Management",
+  description:
+    "Explore paediatric diseases, treatment protocols and patient-specific calculations.",
+  icon: ClipboardList,
+  category: "Clinical Calculations",
+},
 ];

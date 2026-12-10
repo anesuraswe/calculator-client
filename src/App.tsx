@@ -10,6 +10,7 @@ import FluidCalculations from "./components/FluidCalculations";
 import Resuscitation from "./components/Resuscitation";
 import Medications from "./components/Medications";
 import ClinicalAssessment from "./components/ClinicalAssesment";
+import DiseaseManagement from "./components/DiseaseManagement";
 
 import type { PatientDetails } from "./types/patient";
 import { calculators } from "./data/calculators";
@@ -98,6 +99,12 @@ function App() {
                   <ClinicalAssessment
                     weight={patient?.weight ?? null}
                     ageMonths={patientAgeMonths}
+                  />
+                ) : selectedCalculator === "diseases" ? (
+                  <DiseaseManagement
+                    weight={patient?.weight ?? null}
+                    ageMonths={patientAgeMonths}
+                    height={patient?.height ?? null}
                   />
                 ) : (
                   <VStack>
