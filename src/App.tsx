@@ -75,13 +75,17 @@ function App() {
             <Box
               minW="0"
               position={{ base: "static", md: "sticky" }}
-              top="100px"
+              top={{ md: "90px" }}
               borderWidth="1px"
               borderColor="border"
               borderRadius="xl"
               bg="bg"
               p={{ base: 4, md: 5 }}
               minH="300px"
+              maxH={{ base: "none", md: "calc(100vh - 120px)" }}
+              overflowY={{ base: "visible", md: "auto" }}
+              overflowX="hidden"
+              
             >
               {selected ? (
                 selectedCalculator === "observations" ? (
