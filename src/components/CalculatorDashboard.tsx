@@ -1,12 +1,8 @@
 import { Box, Heading, SimpleGrid, Text, VStack } from "@chakra-ui/react";
-import {
-  VITAL_SIGNS_EDLIZ,
-  FLUID_PLANS_EDLIZ,
-  DRUGS_EDLIZ,
-} from "../data/edlizData";
-import { EDLIZ_DISEASE_DATASET } from "../data/edlizDiseaseData";
+import { searchCalculators } from "../utils/calculatorSearch";
 import { calculators } from "../data/calculators";
 import CalculatorCard from "./CalculatorCard";
+import { SearchX } from "lucide-react";
 
 interface CalculatorDashboardProps {
   onSelectCalculator: (id: string) => void;
@@ -19,44 +15,7 @@ const CalculatorDashboard = ({
 }: CalculatorDashboardProps) => {
   const query = searchQuery.trim().toLowerCase();
 
-  const filteredCalculators = calculators.filter((calculator) => {
-    if (calculator.id === "diseases") {
-      const query = searchQuery.trim().toLowerCase();
-
-      return [
-        calculator.title,
-        calculator.description,
-        calculator.category,
-        ...EDLIZ_DISEASE_DATASET.flatMap((entry) => [
-          entry.disease,
-          entry.category,
-          entry.clinicalSigns,
-          entry.firstLineTreatment,
-        ]),
-      ].some((value) => value.toLowerCase().includes(query));
-    }
-    const relatedData = [
-      ...VITAL_SIGNS_EDLIZ.map(
-        (item) => `${item.ageLabel} vital signs observations`,
-      ),
-
-      ...FLUID_PLANS_EDLIZ.map(
-        (item) => `${item.title} ${item.indication} ${item.fluidType}`,
-      ),
-
-      ...DRUGS_EDLIZ.map(
-        (item) =>
-          `${item.name} ${item.indication} ${item.formulation} ${item.tags.join(" ")}`,
-      ),
-    ];
-
-    const calculatorData = relatedData.join(" ");
-
-    const searchableText =
-      `${calculator.title} ${calculator.description} ${calculator.category} ${calculator.id} ${calculatorData}`.toLowerCase();
-
-    return searchableText.includes(query);
-  });
+  const filteredCalculators = searchCalculators(calculators, searchQuery);
   return (
     <Box id="calculators" w="100%">
       <VStack align="stretch" gap={6}>
@@ -78,21 +37,44 @@ const CalculatorDashboard = ({
             Select a category to access its tools.
           </Text>
         </Box>
+        {searchQuery.trim() !== "" && (
+          <Text fontSize="sm" color="#64748B">
+            {filteredCalculators.length} of {calculators.length} calculators
+            found
+          </Text>
+        )}
+        {filteredCalculators.length > 0 ? (
+          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+            {filteredCalculators.map((calculator) => (
+              <CalculatorCard
+                key={calculator.id}
+                calculator={calculator}
+                onSelect={onSelectCalculator}
+              />
+            ))}
+          </SimpleGrid>
+        ) : (
+          <VStack
+            py={12}
+            px={4}
+            gap={3}
+            textAlign="center"
+            border="1px dashed"
+            borderColor="gray.300"
+            borderRadius="xl"
+          >
+            <SearchX size={36} color="#94A3B8" />
 
-        <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
-          {filteredCalculators.map((calculator) => (
-            <CalculatorCard
-              key={calculator.id}
-              calculator={calculator}
-              onSelect={onSelectCalculator}
-            />
-          ))}
-          {filteredCalculators.length === 0 && (
-            <Text color="fg.muted" fontSize="sm" textAlign="center">
-              No calculators found. Try another name or indication.
+            <Heading size="sm" color="#123B4A">
+              No calculators found
+            </Heading>
+
+            <Text fontSize="sm" color="#64748B">
+              No results matching "{searchQuery}". Try another medication,
+              disease or clinical term.
             </Text>
-          )}
-        </SimpleGrid>
+          </VStack>
+        )}
       </VStack>
     </Box>
   );
