@@ -13,7 +13,7 @@ const CalculatorDashboard = ({
   onSelectCalculator,
   searchQuery,
 }: CalculatorDashboardProps) => {
-  const query = searchQuery.trim().toLowerCase();
+  
 
   const filteredCalculators = searchCalculators(calculators, searchQuery);
   return (
