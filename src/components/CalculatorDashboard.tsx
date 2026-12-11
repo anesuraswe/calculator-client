@@ -44,7 +44,7 @@ const CalculatorDashboard = ({
           </Text>
         )}
         {filteredCalculators.length > 0 ? (
-          <SimpleGrid columns={{ base: 1, sm: 2 }} gap={4}>
+          <SimpleGrid columns={{ base: 1, sm: 1 }} gap={4}>
             {filteredCalculators.map((calculator) => (
               <CalculatorCard
                 key={calculator.id}

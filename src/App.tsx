@@ -106,6 +106,7 @@ function App() {
                     ageMonths={patientAgeMonths}
                     height={patient?.height ?? null}
                     dateOfBirth={patient?.dateOfBirth ?? null}
+                    globalSearchQuery={searchQuery}
                   />
                 ) : (
                   <VStack>

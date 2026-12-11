@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Button,
@@ -21,12 +21,14 @@ import {
 } from "../utils/diseaseCalculations";
 import { DISEASE_TREATMENT_RULES } from "../data/diseaseTreatmentRules";
 import { DISEASE_VALIDATION } from "../data/diseaseValidation";
+import { matchesSearch } from "../utils/calculatorSearch";
 
 interface DiseaseManagementProps {
   weight: number | null;
   ageMonths: number | null;
   height?: number | null;
   dateOfBirth?: string | null;
+  globalSearchQuery?: string;
 }
 
 const DiseaseManagement = ({
@@ -34,11 +36,19 @@ const DiseaseManagement = ({
   ageMonths,
   height,
   dateOfBirth,
+  globalSearchQuery = "",
 }: DiseaseManagementProps) => {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(globalSearchQuery);
+
   const [selectedCategory, setSelectedCategory] = useState("all");
 
   const [expandedDisease, setExpandedDisease] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearchQuery(globalSearchQuery);
+    setSelectedCategory("all");
+    setExpandedDisease(null);
+  }, [globalSearchQuery]);
 
   const ageDays = getAgeInDays(dateOfBirth);
 
@@ -48,21 +58,25 @@ const DiseaseManagement = ({
   ];
 
   // Filter diseases
-  const filteredDiseases = EDLIZ_DISEASE_DATASET.filter((entry) => {
-    const query = searchQuery.trim().toLowerCase();
-
-    const matchesSearch = [
-      entry.disease,
-      entry.category,
-      entry.clinicalSigns,
-      entry.firstLineTreatment,
-    ].some((value) => value.toLowerCase().includes(query));
+  const filteredDiseases = EDLIZ_DISEASE_DATASET.filter(
+  (entry) => {
+    const matchesQuery = matchesSearch(
+      [
+        entry.disease,
+        entry.category,
+        entry.clinicalSigns,
+        entry.firstLineTreatment,
+      ],
+      searchQuery,
+    );
 
     const matchesCategory =
-      selectedCategory === "all" || entry.category === selectedCategory;
+      selectedCategory === "all" ||
+      entry.category === selectedCategory;
 
-    return matchesSearch && matchesCategory;
-  });
+    return matchesQuery && matchesCategory;
+  },
+);
 
   return (
     <Box
