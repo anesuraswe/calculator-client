@@ -60,7 +60,7 @@ function App() {
 
           {/* Dashboard and calculator panel */}
           <Grid
-            templateColumns={{ base: "1fr", md: "2fr 1fr" }}
+            templateColumns={{ base: "1fr", md: "1fr 2fr" }}
             gap={6}
             alignItems="start"
           >
