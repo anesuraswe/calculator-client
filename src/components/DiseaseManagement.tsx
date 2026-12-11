@@ -17,7 +17,9 @@ import { EDLIZ_DISEASE_DATASET } from "../data/edlizDiseaseData";
 import {
   getMatchingWeightBand,
   getAgeInDays,
+  calculateMedicationDose,
 } from "../utils/diseaseCalculations";
+import { DISEASE_TREATMENT_RULES } from "../data/diseaseTreatmentRules";
 
 interface DiseaseManagementProps {
   weight: number | null;
@@ -178,6 +180,12 @@ const DiseaseManagement = ({
           const isExpanded = expandedDisease === entry.disease;
 
           const matchingBand = getMatchingWeightBand(weight, entry.weightBands);
+          const treatmentRules = DISEASE_TREATMENT_RULES[entry.disease] ?? [];
+
+          const calculatedTreatments = treatmentRules.map((rule) => ({
+            rule,
+            result: calculateMedicationDose(weight, ageMonths, rule),
+          }));
 
           return (
             <Box
@@ -325,10 +333,187 @@ const DiseaseManagement = ({
                   </Box>
 
                   {/* Calculation status */}
-                  <Box bg="orange.50" p={3} borderRadius="md">
-                    <Text fontSize="xs" color="orange.800">
-                      Patient-specific dosage and volume calculations require
-                      verified clinical rules.
+
+                  {/* Treatment information */}
+                  <Box>
+                    <Heading size="sm" color="#123B4A" mb={3}>
+                      Treatment Information
+                    </Heading>
+
+                    <Text fontSize="xs" color="orange.700" mb={3}>
+                      Unverified dataset references — not a patient-specific
+                      prescription.
+                    </Text>
+
+                    <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                      {/* Dosage rule */}
+                      <Box bg="gray.50" p={3} borderRadius="md">
+                        <Text fontSize="xs" color="gray.500">
+                          Reference Dosage Rule
+                        </Text>
+
+                        <Text fontSize="sm" fontWeight="medium">
+                          {entry.doseMgKg}
+                        </Text>
+                      </Box>
+
+                      {/* Frequency */}
+                      <Box bg="gray.50" p={3} borderRadius="md">
+                        <Text fontSize="xs" color="gray.500">
+                          Frequency
+                        </Text>
+
+                        <Text fontSize="sm" fontWeight="medium">
+                          {entry.frequency}
+                        </Text>
+                      </Box>
+
+                      {/* Duration */}
+                      <Box bg="gray.50" p={3} borderRadius="md">
+                        <Text fontSize="xs" color="gray.500">
+                          Treatment Duration
+                        </Text>
+
+                        <Text fontSize="sm" fontWeight="medium">
+                          {entry.duration}
+                        </Text>
+                      </Box>
+
+                      {/* Volume reference */}
+                      <Box bg="gray.50" p={3} borderRadius="md">
+                        <Text fontSize="xs" color="gray.500">
+                          Volume / Formulation Reference
+                        </Text>
+
+                        <Text fontSize="sm" fontWeight="medium">
+                          {entry.volumeMlCalculation}
+                        </Text>
+                      </Box>
+                    </SimpleGrid>
+                  </Box>
+
+                  {/* Patient-specific calculations */}
+                  <Box
+                    bg="green.50"
+                    border="1px solid"
+                    borderColor="green.200"
+                    borderRadius="lg"
+                    p={4}
+                  >
+                    <Heading size="sm" color="green.800" mb={3}>
+                      Patient-Specific Calculations
+                    </Heading>
+
+                    {calculatedTreatments.length > 0 ? (
+                      <VStack align="stretch" gap={4}>
+                        {calculatedTreatments.map(({ rule, result }) => (
+                          <Box key={rule.id} bg="white" borderRadius="md" p={3}>
+                            <Text
+                              fontWeight="semibold"
+                              color="green.800"
+                              mb={3}
+                            >
+                              {rule.medication}
+                            </Text>
+
+                            {result ? (
+                              <SimpleGrid columns={{ base: 1, sm: 2 }} gap={3}>
+                                <Box>
+                                  <Text fontSize="xs" color="gray.500">
+                                    Dose per Administration
+                                  </Text>
+
+                                  <Heading size="md" color="green.800">
+                                    {result.doseMg} mg
+                                  </Heading>
+                                </Box>
+
+                                <Box>
+                                  <Text fontSize="xs" color="gray.500">
+                                    Total Daily Dose
+                                  </Text>
+
+                                  <Heading size="md" color="green.800">
+                                    {result.dailyDoseMg} mg
+                                  </Heading>
+                                </Box>
+
+                                <Box>
+                                  <Text fontSize="xs" color="gray.500">
+                                    Administration Volume
+                                  </Text>
+
+                                  <Heading size="md" color="green.800">
+                                    {result.volumeMl !== null
+                                      ? `${result.volumeMl} mL`
+                                      : "--"}
+                                  </Heading>
+                                </Box>
+
+                                <Box>
+                                  <Text fontSize="xs" color="gray.500">
+                                    Frequency
+                                  </Text>
+
+                                  <Heading size="md" color="green.800">
+                                    {rule.dosesPerDay} times/day
+                                  </Heading>
+                                </Box>
+                              </SimpleGrid>
+                            ) : (
+                              <Text fontSize="sm" color="orange.700">
+                                Calculation unavailable. Check patient
+                                eligibility and rule validation.
+                              </Text>
+                            )}
+                          </Box>
+                        ))}
+                      </VStack>
+                    ) : (
+                      <VStack align="stretch" gap={3}>
+                        <SimpleGrid columns={2} gap={3}>
+                          <Box bg="white" p={3} borderRadius="md">
+                            <Text fontSize="xs" color="gray.500">
+                              Calculated Dose
+                            </Text>
+
+                            <Heading size="lg" color="green.800">
+                              -- mg
+                            </Heading>
+                          </Box>
+
+                          <Box bg="white" p={3} borderRadius="md">
+                            <Text fontSize="xs" color="gray.500">
+                              Calculated Volume
+                            </Text>
+
+                            <Heading size="lg" color="green.800">
+                              -- mL
+                            </Heading>
+                          </Box>
+                        </SimpleGrid>
+
+                        <Text fontSize="xs" color="orange.700">
+                          No validated calculation rule is available for this
+                          disease.
+                        </Text>
+                      </VStack>
+                    )}
+                  </Box>
+
+                  {/* Clinical notes */}
+                  <Box bg="blue.50" borderRadius="md" p={3}>
+                    <Text
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="blue.700"
+                      mb={2}
+                    >
+                      CLINICAL NOTES — UNVERIFIED REFERENCE
+                    </Text>
+
+                    <Text fontSize="sm" color="blue.900">
+                      {entry.notes}
                     </Text>
                   </Box>
                 </VStack>
