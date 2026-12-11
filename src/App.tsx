@@ -36,7 +36,7 @@ function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [patient, setPatient] = useState<PatientDetails | null>(null);
   const [selectedCalculator, setSelectedCalculator] = useState<string | null>(
-    null,
+    "diseases",
   );
 
   const patientAgeMonths = patient ? getAgeInMonths(patient.dateOfBirth) : null;
