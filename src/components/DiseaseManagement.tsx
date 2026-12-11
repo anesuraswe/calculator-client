@@ -20,6 +20,7 @@ import {
   calculateMedicationDose,
 } from "../utils/diseaseCalculations";
 import { DISEASE_TREATMENT_RULES } from "../data/diseaseTreatmentRules";
+import { DISEASE_VALIDATION } from "../data/diseaseValidation";
 
 interface DiseaseManagementProps {
   weight: number | null;
@@ -180,11 +181,18 @@ const DiseaseManagement = ({
           const isExpanded = expandedDisease === entry.disease;
 
           const matchingBand = getMatchingWeightBand(weight, entry.weightBands);
+          const validation = DISEASE_VALIDATION.find(
+            (item) => item.disease === entry.disease,
+          );
+
+          const isVerified = validation?.status === "verified";
           const treatmentRules = DISEASE_TREATMENT_RULES[entry.disease] ?? [];
 
           const calculatedTreatments = treatmentRules.map((rule) => ({
             rule,
-            result: calculateMedicationDose(weight, ageMonths, rule),
+            result: isVerified
+              ? calculateMedicationDose(weight, ageMonths, rule)
+              : null,
           }));
 
           return (
@@ -403,6 +411,34 @@ const DiseaseManagement = ({
                     <Heading size="sm" color="green.800" mb={3}>
                       Patient-Specific Calculations
                     </Heading>
+
+                    <Box
+                      bg={isVerified ? "green.100" : "orange.50"}
+                      borderRadius="md"
+                      p={3}
+                      mb={3}
+                    >
+                      <Text
+                        fontSize="xs"
+                        fontWeight="semibold"
+                        color={isVerified ? "green.800" : "orange.800"}
+                      >
+                        {isVerified
+                          ? "Verified Clinical Protocol"
+                          : "Clinical Verification Pending"}
+                      </Text>
+
+                      {validation?.issues.map((issue) => (
+                        <Text
+                          key={issue}
+                          fontSize="xs"
+                          color="orange.700"
+                          mt={1}
+                        >
+                          • {issue}
+                        </Text>
+                      ))}
+                    </Box>
 
                     {calculatedTreatments.length > 0 ? (
                       <VStack align="stretch" gap={4}>
