@@ -105,6 +105,7 @@ function App() {
                     weight={patient?.weight ?? null}
                     ageMonths={patientAgeMonths}
                     height={patient?.height ?? null}
+                    dateOfBirth={patient?.dateOfBirth ?? null}
                   />
                 ) : (
                   <VStack>

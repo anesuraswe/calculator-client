@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Box,
@@ -12,63 +11,55 @@ import {
   VStack,
 } from "@chakra-ui/react";
 
-import {
-  Stethoscope,
-  Search,
-  ChevronDown,
-  ChevronUp,
-} from "lucide-react";
+import { Stethoscope, Search, ChevronDown, ChevronUp } from "lucide-react";
 
 import { EDLIZ_DISEASE_DATASET } from "../data/edlizDiseaseData";
+import {
+  getMatchingWeightBand,
+  getAgeInDays,
+} from "../utils/diseaseCalculations";
 
 interface DiseaseManagementProps {
   weight: number | null;
   ageMonths: number | null;
   height?: number | null;
+  dateOfBirth?: string | null;
 }
 
 const DiseaseManagement = ({
   weight,
   ageMonths,
   height,
+  dateOfBirth,
 }: DiseaseManagementProps) => {
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] =
-    useState("all");
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
-  const [expandedDisease, setExpandedDisease] =
-    useState<string | null>(null);
+  const [expandedDisease, setExpandedDisease] = useState<string | null>(null);
+
+  const ageDays = getAgeInDays(dateOfBirth);
 
   // Extract unique disease categories
   const categories = [
-    ...new Set(
-      EDLIZ_DISEASE_DATASET.map(
-        (entry) => entry.category,
-      ),
-    ),
+    ...new Set(EDLIZ_DISEASE_DATASET.map((entry) => entry.category)),
   ];
 
   // Filter diseases
-  const filteredDiseases = EDLIZ_DISEASE_DATASET.filter(
-    (entry) => {
-      const query = searchQuery.trim().toLowerCase();
+  const filteredDiseases = EDLIZ_DISEASE_DATASET.filter((entry) => {
+    const query = searchQuery.trim().toLowerCase();
 
-      const matchesSearch = [
-        entry.disease,
-        entry.category,
-        entry.clinicalSigns,
-        entry.firstLineTreatment,
-      ].some((value) =>
-        value.toLowerCase().includes(query),
-      );
+    const matchesSearch = [
+      entry.disease,
+      entry.category,
+      entry.clinicalSigns,
+      entry.firstLineTreatment,
+    ].some((value) => value.toLowerCase().includes(query));
 
-      const matchesCategory =
-        selectedCategory === "all" ||
-        entry.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === "all" || entry.category === selectedCategory;
 
-      return matchesSearch && matchesCategory;
-    },
-  );
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <Box
@@ -85,9 +76,7 @@ const DiseaseManagement = ({
           <HStack gap={2}>
             <Stethoscope size={22} color="#15803D" />
 
-            <Heading size="md">
-              Disease Management
-            </Heading>
+            <Heading size="md">Disease Management</Heading>
           </HStack>
 
           <Text fontSize="sm" color="gray.500" mt={1}>
@@ -104,9 +93,11 @@ const DiseaseManagement = ({
               </Text>
 
               <Text fontWeight="semibold" color="green.800">
-                {ageMonths !== null
-                  ? `${Math.floor(ageMonths / 12)}y ${ageMonths % 12}m`
-                  : "--"}
+                {ageDays !== null && ageDays < 28
+                  ? `${ageDays} day${ageDays === 1 ? "" : "s"}`
+                  : ageMonths !== null
+                    ? `${Math.floor(ageMonths / 12)}y ${ageMonths % 12}m`
+                    : "--"}
               </Text>
             </Box>
 
@@ -133,15 +124,11 @@ const DiseaseManagement = ({
         </Box>
 
         {/* Disease search */}
-        <InputGroup
-          startElement={<Search size={18} />}
-        >
+        <InputGroup startElement={<Search size={18} />}>
           <Input
             placeholder="Search disease or clinical signs..."
             value={searchQuery}
-            onChange={(e) =>
-              setSearchQuery(e.target.value)
-            }
+            onChange={(e) => setSearchQuery(e.target.value)}
             borderRadius="lg"
             size="sm"
           />
@@ -157,11 +144,7 @@ const DiseaseManagement = ({
             <Button
               size="xs"
               colorPalette="green"
-              variant={
-                selectedCategory === "all"
-                  ? "solid"
-                  : "outline"
-              }
+              variant={selectedCategory === "all" ? "solid" : "outline"}
               onClick={() => setSelectedCategory("all")}
             >
               All
@@ -175,14 +158,8 @@ const DiseaseManagement = ({
                 whiteSpace="normal"
                 h="auto"
                 py={2}
-                variant={
-                  selectedCategory === category
-                    ? "solid"
-                    : "outline"
-                }
-                onClick={() =>
-                  setSelectedCategory(category)
-                }
+                variant={selectedCategory === category ? "solid" : "outline"}
+                onClick={() => setSelectedCategory(category)}
               >
                 {category}
               </Button>
@@ -192,22 +169,21 @@ const DiseaseManagement = ({
 
         {/* Results count */}
         <Text fontSize="xs" color="gray.500">
-          Showing {filteredDiseases.length} of{" "}
-          {EDLIZ_DISEASE_DATASET.length} disease protocols
+          Showing {filteredDiseases.length} of {EDLIZ_DISEASE_DATASET.length}{" "}
+          disease protocols
         </Text>
 
         {/* Disease cards */}
         {filteredDiseases.map((entry) => {
-          const isExpanded =
-            expandedDisease === entry.disease;
+          const isExpanded = expandedDisease === entry.disease;
+
+          const matchingBand = getMatchingWeightBand(weight, entry.weightBands);
 
           return (
             <Box
               key={entry.disease}
               border="1px solid"
-              borderColor={
-                isExpanded ? "green.300" : "gray.200"
-              }
+              borderColor={isExpanded ? "green.300" : "gray.200"}
               borderRadius="lg"
               overflow="hidden"
             >
@@ -225,17 +201,11 @@ const DiseaseManagement = ({
                 bg={isExpanded ? "green.50" : "white"}
                 _hover={{ bg: "green.50" }}
                 onClick={() =>
-                  setExpandedDisease(
-                    isExpanded ? null : entry.disease,
-                  )
+                  setExpandedDisease(isExpanded ? null : entry.disease)
                 }
               >
                 <Box flex={1}>
-                  <Text
-                    fontSize="xs"
-                    color="gray.500"
-                    fontWeight="normal"
-                  >
+                  <Text fontSize="xs" color="gray.500" fontWeight="normal">
                     {entry.category}
                   </Text>
 
@@ -276,58 +246,89 @@ const DiseaseManagement = ({
                       CLINICAL SIGNS
                     </Text>
 
-                    <Text fontSize="sm">
-                      {entry.clinicalSigns}
-                    </Text>
+                    <Text fontSize="sm">{entry.clinicalSigns}</Text>
                   </Box>
 
                   {/* Treatment reference */}
                   <Box bg="green.50" p={3} borderRadius="md">
-                    <Text
-                      fontSize="xs"
-                      color="green.700"
-                      mb={1}
-                    >
+                    <Text fontSize="xs" color="green.700" mb={1}>
                       DATASET TREATMENT REFERENCE
                     </Text>
 
-                    <Text
-                      fontSize="sm"
-                      fontWeight="semibold"
-                      color="green.800"
-                    >
+                    <Text fontSize="sm" fontWeight="semibold" color="green.800">
                       {entry.firstLineTreatment}
                     </Text>
 
                     <Text fontSize="xs" color="green.700" mt={2}>
-                      Unverified source entry — not a
-                      patient-specific prescription.
+                      Unverified source entry — not a patient-specific
+                      prescription.
                     </Text>
                   </Box>
 
                   {/* Weight-band availability */}
-                  <Box bg="blue.50" p={3} borderRadius="md">
-                    <Text fontSize="xs" color="blue.700">
-                      Weight-based references
+                  {/* Patient-specific weight band */}
+                  <Box bg="blue.50" borderRadius="md" p={3}>
+                    <Text
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="blue.700"
+                      mb={2}
+                    >
+                      PATIENT WEIGHT BAND
                     </Text>
 
-                    <Text fontSize="sm" color="blue.800">
-                      {entry.weightBands.length > 0
-                        ? `${entry.weightBands.length} weight bands available`
-                        : "No predefined weight bands"}
-                    </Text>
+                    {weight === null ||
+                    !Number.isFinite(weight) ||
+                    weight <= 0 ? (
+                      <Text fontSize="sm" color="blue.800">
+                        Enter valid patient weight to find the applicable
+                        reference band.
+                      </Text>
+                    ) : entry.weightBands.length === 0 ? (
+                      <Text fontSize="sm" color="blue.800">
+                        This protocol does not contain predefined weight bands.
+                      </Text>
+                    ) : matchingBand ? (
+                      <VStack align="stretch" gap={3}>
+                        <SimpleGrid columns={2} gap={3}>
+                          <Box>
+                            <Text fontSize="xs" color="blue.700">
+                              Patient Weight
+                            </Text>
+
+                            <Text fontWeight="bold" color="blue.900">
+                              {weight} kg
+                            </Text>
+                          </Box>
+
+                          <Box>
+                            <Text fontSize="xs" color="blue.700">
+                              Matched Weight Band
+                            </Text>
+
+                            <Text fontWeight="bold" color="blue.900">
+                              {matchingBand.weightBracket}
+                            </Text>
+                          </Box>
+                        </SimpleGrid>
+
+                        <Text fontSize="xs" color="blue.700">
+                          Reference band matched. Treatment eligibility and
+                          dosage require clinical verification.
+                        </Text>
+                      </VStack>
+                    ) : (
+                      <Text fontSize="sm" color="orange.700">
+                        No matching weight band found for this patient.
+                      </Text>
+                    )}
                   </Box>
 
                   {/* Calculation status */}
-                  <Box
-                    bg="orange.50"
-                    p={3}
-                    borderRadius="md"
-                  >
+                  <Box bg="orange.50" p={3} borderRadius="md">
                     <Text fontSize="xs" color="orange.800">
-                      Patient-specific dosage and volume
-                      calculations require verified
-                      clinical rules.
+                      Patient-specific dosage and volume calculations require
+                      verified clinical rules.
                     </Text>
                   </Box>
                 </VStack>
